@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samara Queiroz — Dashboard de Conteúdo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brown:#5C3D2E;--brown-mid:#7A5244;--brown-soft:#A87E6E;
+  --rose:#C97B6C;--rose-light:#E2B0A6;--rose-pale:#F8EDEA;
+  --gold:#B89060;--gold-light:#D4B080;--gold-pale:#FAF2E6;
+  --cream:#FBF8F4;--white:#fff;
+  --ink:#2A1C15;--ink-soft:#5A3C2E;
+  --mist:#EDE2D8;--sage:#7D9B8A;
+  --p1:#C9796A;--p2:#B8956A;--p3:#7D9B8A;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--cream);color:var(--ink);font-family:'Jost',sans-serif;font-size:14px;line-height:1.6;}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--brown);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:400;box-shadow:0 2px 16px rgba(44,28,21,.3);}
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--gold-light);}
+.topbar-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);display:none;}
+@media(min-width:480px){.topbar-tag{display:block;}}
+
+/* ── HERO ── */
+.hero{background:var(--brown);padding:48px 20px 60px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 20% 40%,rgba(201,123,108,.2) 0%,transparent 65%),radial-gradient(ellipse 50% 55% at 80% 65%,rgba(184,144,96,.16) 0%,transparent 65%);}
+.hero-eyebrow{font-size:8px;letter-spacing:5px;text-transform:uppercase;color:var(--gold-light);font-weight:600;margin-bottom:12px;position:relative;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,8vw,80px);font-weight:300;color:var(--cream);line-height:1;position:relative;letter-spacing:-1px;}
+.hero h1 em{font-style:italic;color:var(--rose-light);}
+.hero-sub{font-family:'Cormorant Garamond',serif;font-size:clamp(13px,2vw,18px);font-style:italic;color:var(--gold-light);margin-top:10px;position:relative;}
+.hero-line{width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--rose-light),transparent);margin:18px auto;position:relative;}
+.hero-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;position:relative;}
+.hero-chip{font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.5);}
+
+/* ── TABS ── */
+.tabs-nav{background:var(--white);border-bottom:2px solid var(--mist);position:sticky;top:44px;z-index:300;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs-nav::-webkit-scrollbar{display:none;}
+.tabs-inner{display:flex;min-width:max-content;padding:0 12px;}
+.tab-btn{padding:13px 16px;font-family:'Jost',sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:var(--brown-soft);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;white-space:nowrap;}
+.tab-btn:hover{color:var(--brown);}
+.tab-btn.active{color:var(--brown);border-bottom-color:var(--rose);}
+
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ── LAYOUT UTILS ── */
+.wrap{max-width:960px;margin:0 auto;padding:36px 16px 60px;}
+.sec-label{font-size:8px;letter-spacing:4px;text-transform:uppercase;color:var(--rose);margin-bottom:8px;font-weight:600;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4.5vw,46px);font-weight:300;color:var(--ink);line-height:1.15;margin-bottom:28px;}
+.sec-title em{font-style:italic;color:var(--rose);}
+
+/* ── WEEK DIVIDER ── */
+.wdiv{display:flex;align-items:center;gap:10px;margin:32px 0 18px;}
+.wdiv:first-child{margin-top:0;}
+.wline{flex:1;height:1px;background:var(--mist);}
+.wpill{font-size:7px;letter-spacing:3px;text-transform:uppercase;padding:5px 12px;border-radius:20px;font-weight:600;background:var(--brown);color:var(--gold-light);white-space:nowrap;}
+
+/* ════════════════════════════════
+   CALENDÁRIO DE VÍDEOS
+════════════════════════════════ */
+
+/* Pillar cards */
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-bottom:40px;}
+.pc{border-radius:4px;padding:28px 24px;position:relative;overflow:hidden;}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.pc1{background:#FDF0EE;}.pc1::before{background:var(--p1);}
+.pc2{background:#FBF6F0;}.pc2::before{background:var(--p2);}
+.pc3{background:#F0F5F2;}.pc3::before{background:var(--p3);}
+.pc-num{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:300;line-height:1;opacity:.07;position:absolute;top:10px;right:16px;color:var(--ink);}
+.pc-badge{display:inline-block;font-size:7px;letter-spacing:2.5px;text-transform:uppercase;padding:4px 10px;border-radius:20px;margin-bottom:14px;font-weight:600;}
+.pc1 .pc-badge{background:var(--p1);color:#fff;}
+.pc2 .pc-badge{background:var(--p2);color:#fff;}
+.pc3 .pc-badge{background:var(--p3);color:#fff;}
+.pc h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;margin-bottom:8px;line-height:1.2;}
+.pc-obj{font-size:10px;font-weight:600;color:var(--ink-soft);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px;}
+.pc p{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;line-height:1.55;}
+.pc .hook-b{border-left:2px solid currentColor;padding:7px 11px;border-radius:0 2px 2px 0;font-family:'Cormorant Garamond',serif;font-size:14px;font-style:italic;margin-top:6px;line-height:1.4;}
+.pc1 .hook-b{color:var(--p1);background:rgba(201,121,106,.06);}
+.pc2 .hook-b{color:var(--p2);background:rgba(184,149,106,.06);}
+.pc3 .hook-b{color:var(--p3);background:rgba(125,155,138,.06);}
+.pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+.pc-tag{font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:20px;border:1px solid;font-weight:500;}
+.pc1 .pc-tag{border-color:var(--p1);color:var(--p1);}
+.pc2 .pc-tag{border-color:var(--p2);color:var(--p2);}
+.pc3 .pc-tag{border-color:var(--p3);color:var(--p3);}
+
+/* Video cards */
+.vcard{background:var(--white);border-radius:4px;margin-bottom:16px;overflow:hidden;display:grid;grid-template-columns:4px 1fr;box-shadow:0 1px 8px rgba(44,28,21,.06);}
+.vcard.vc1 .vs{background:var(--p1);}
+.vcard.vc2 .vs{background:var(--p2);}
+.vcard.vc3 .vs{background:var(--p3);}
+.vi{padding:18px 16px;}
+.vh{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.vn{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--ink-soft);opacity:.5;font-weight:300;white-space:nowrap;padding-top:3px;flex-shrink:0;}
+.vt{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2.5vw,20px);font-weight:400;color:var(--ink);line-height:1.2;flex:1;}
+.pchip{font-size:7px;letter-spacing:2px;text-transform:uppercase;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap;flex-shrink:0;align-self:flex-start;}
+.vc1 .pchip{background:var(--rose-pale);color:var(--p1);}
+.vc2 .pchip{background:#FBF3EB;color:var(--p2);}
+.vc3 .pchip{background:#EEF4F0;color:var(--p3);}
+
+.hook-hl{padding:10px 14px;border-radius:3px;font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;margin-bottom:14px;line-height:1.4;}
+.vc1 .hook-hl{background:#FDF0EE;color:var(--p1);}
+.vc2 .hook-hl{background:#FBF6F0;color:#9A7045;}
+.vc3 .hook-hl{background:#EEF4F0;color:#4E7A60;}
+
+.vinfo-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+@media(max-width:480px){.vinfo-grid{grid-template-columns:1fr;}}
+.ib label{font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-soft);opacity:.55;display:block;margin-bottom:3px;font-weight:600;}
+.ib p{font-size:12px;color:var(--ink);line-height:1.5;}
+.obj-b{display:inline-block;font-size:7px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:20px;font-weight:600;margin-top:3px;}
+.vc1 .obj-b{background:rgba(201,121,106,.12);color:var(--p1);}
+.vc2 .obj-b{background:rgba(184,149,106,.12);color:var(--p2);}
+.vc3 .obj-b{background:rgba(125,155,138,.12);color:var(--p3);}
+
+.strbox{background:var(--cream);border-radius:3px;padding:14px 16px;margin-bottom:12px;}
+.str-lbl{font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-soft);opacity:.55;margin-bottom:10px;font-weight:600;}
+.str-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+@media(max-width:520px){.str-steps{grid-template-columns:1fr;}}
+.sstep{display:flex;gap:8px;align-items:flex-start;}
+.sdot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.vc1 .sdot{background:var(--p1);}
+.vc2 .sdot{background:var(--p2);}
+.vc3 .sdot{background:var(--p3);}
+.slbl{font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);opacity:.5;display:block;font-weight:600;}
+.stxt{font-size:11.5px;color:var(--ink-soft);line-height:1.45;}
+
+.cta-r{display:flex;align-items:flex-start;gap:8px;padding-top:12px;border-top:1px solid var(--mist);}
+.cta-lbl{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);opacity:.5;font-weight:600;white-space:nowrap;padding-top:2px;}
+.cta-txt{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--ink);font-style:italic;line-height:1.4;}
+
+/* ════════════════════════════════
+   CALENDÁRIO DE STORIES
+════════════════════════════════ */
+.legend-bar{background:var(--white);border:1px solid var(--mist);border-radius:4px;padding:12px 14px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:20px;}
+.leg-title{font-size:7px;letter-spacing:2.5px;text-transform:uppercase;color:var(--brown-soft);font-weight:600;}
+.leg-chip{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--ink-soft);font-weight:500;}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+.search-bar{background:var(--white);border:1px solid var(--mist);border-radius:3px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.search-bar input{border:none;outline:none;flex:1;font-family:'Jost',sans-serif;font-size:13px;color:var(--ink);background:transparent;}
+.search-bar input::placeholder{color:var(--brown-soft);opacity:.6;}
+
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.fbtn{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;padding:5px 12px;border-radius:20px;font-weight:600;border:1px solid var(--mist);color:var(--brown-soft);cursor:pointer;background:var(--white);transition:all .2s;font-family:'Jost',sans-serif;}
+.fbtn:hover,.fbtn.on{background:var(--brown);color:var(--gold-light);border-color:var(--brown);}
+
+.prog-row{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:22px;}
+@media(min-width:480px){.prog-row{grid-template-columns:repeat(15,1fr);}}
+@media(min-width:700px){.prog-row{grid-template-columns:repeat(30,1fr);}}
+.pc-cell{height:4px;border-radius:2px;background:var(--mist);transition:background .3s;}
+.pc-cell.done{background:var(--rose);}
+
+/* Day cards */
+.day-card{background:var(--white);border-radius:4px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 8px rgba(44,28,21,.06);transition:box-shadow .2s;}
+.day-card:hover{box-shadow:0 3px 16px rgba(44,28,21,.1);}
+.day-head{display:flex;align-items:center;cursor:pointer;user-select:none;}
+.day-num-block{width:56px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;padding:8px 0;}
+.day-num{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;color:var(--cream);line-height:1;}
+.day-num-lbl{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:600;margin-top:1px;}
+.day-info{padding:11px 14px;flex:1;min-width:0;}
+.day-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;color:var(--ink);line-height:1.2;margin-bottom:2px;}
+.day-theme{font-size:10px;color:var(--brown-soft);font-weight:500;}
+.day-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;}
+.dtag{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:20px;font-weight:600;}
+.dtag-rose{background:var(--rose-pale);color:var(--rose);}
+.dtag-gold{background:var(--gold-pale);color:#7A5530;}
+.dtag-brown{background:#F0E6DF;color:var(--brown-mid);}
+.dtag-sage{background:#EBF2EE;color:#3D6E55;}
+.day-chev{padding:0 14px;font-size:9px;color:var(--brown-soft);transition:transform .25s;flex-shrink:0;}
+.day-card.open .day-chev{transform:rotate(180deg);}
+.day-body{display:none;border-top:1px solid var(--mist);padding:16px 14px 20px;}
+.day-card.open .day-body{display:block;}
+
+/* themes */
+.theme-fe .day-num-block{background:#6B4C3B;}
+.theme-dep .day-num-block{background:#8C5A4A;}
+.theme-ses .day-num-block{background:#9A7045;}
+.theme-id .day-num-block{background:#7A5540;}
+.theme-cas .day-num-block{background:#C9796A;}
+.theme-eng .day-num-block{background:#5C7A6A;}
+.theme-conv .day-num-block{background:#B8956A;}
+
+.seq-label{font-size:7px;letter-spacing:3.5px;text-transform:uppercase;color:var(--brown-soft);font-weight:600;margin-bottom:12px;}
+.story-seq{display:flex;flex-direction:column;gap:10px;}
+.s-item{display:grid;grid-template-columns:30px 1fr;gap:8px;}
+.s-num-col{display:flex;flex-direction:column;align-items:center;}
+.s-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;font-family:'Jost',sans-serif;}
+.s-conn{flex:1;width:1px;background:var(--mist);margin:3px auto 0;}
+.s-item:last-child .s-conn{display:none;}
+.s-content{background:var(--cream);border-radius:3px;padding:11px 13px;}
+.s-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap;}
+
+/* Format badge */
+.s-format{display:inline-flex;align-items:center;gap:4px;font-size:7px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:20px;font-weight:700;flex-shrink:0;}
+.fmt-photo{background:#EDF4FB;color:#2A6EA6;}
+.fmt-video{background:#F0EDFA;color:#5B3DB5;}
+.fmt-art{background:#FBF3EB;color:#8B5E2A;}
+.fmt-reel{background:#F5EDFA;color:#7B3D9A;}
+
+/* Interaction badge */
+.s-eng{font-size:7px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.eng-enq{background:#FDEAE7;color:#B5443A;}
+.eng-cai{background:#EBF2EE;color:#3D6E55;}
+.eng-rea{background:var(--gold-pale);color:#7A5530;}
+.eng-vot{background:#EDE8F5;color:#6B50A0;}
+.eng-cta{background:#F0E6DF;color:var(--brown);}
+.eng-pin{background:var(--mist);color:var(--brown-soft);}
+
+.s-type{font-size:11.5px;font-weight:600;color:var(--ink);}
+.s-desc{font-size:11.5px;color:var(--ink-soft);line-height:1.55;margin-bottom:7px;}
+.s-hl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13.5px;color:var(--rose);border-left:2px solid var(--rose-light);padding:5px 10px;background:var(--rose-pale);border-radius:0 2px 2px 0;line-height:1.4;}
+.s-hl::before{content:'💬 ';font-style:normal;font-size:10px;}
+
+/* ── STRATEGY ── */
+.strat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;}
+.strat-card{padding:22px 18px;border:1px solid var(--mist);border-radius:4px;background:var(--white);}
+.strat-card h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;margin-bottom:8px;color:var(--ink);}
+.strat-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.6;}
+
+/* ── BONUS DARK ── */
+.bonus-wrap{background:var(--ink);}
+.bonus-inner{max-width:960px;margin:0 auto;padding:40px 16px;}
+.bonus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+.bcard{padding:20px 18px;border:1px solid rgba(250,245,240,.1);border-radius:4px;position:relative;}
+.bnum{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;color:rgba(250,245,240,.06);position:absolute;top:8px;right:12px;line-height:1;}
+.bcard h4{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:var(--rose-light);margin-bottom:7px;}
+.bcard p{font-size:12px;color:rgba(250,245,240,.55);line-height:1.55;}
+.viral-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:36px;}
+.virl-card{background:rgba(250,245,240,.04);border:1px solid rgba(201,121,106,.3);border-radius:4px;padding:22px 18px;}
+.virl-card h4{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--rose-light);margin-bottom:8px;}
+.virl-card p{font-size:12px;color:rgba(250,245,240,.6);line-height:1.55;}
+
+/* ── FOOTER ── */
+.footer{background:var(--brown);text-align:center;padding:32px 20px;}
+.footer p{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(250,245,240,.4);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">Samara Queiroz</div>
+  <div class="topbar-tag">Calendário Estratégico</div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Planejamento Completo de Conteúdo</div>
+  <h1>O <em>Despertar</em><br>da Governante</h1>
+  <div class="hero-sub">20 Vídeos · 30 Stories · Engajamento · Conversão</div>
+  <div class="hero-line"></div>
+  <div class="hero-chips">
+    <span class="hero-chip">Identidade</span>
+    <span class="hero-chip">Gestão Emocional</span>
+    <span class="hero-chip">Lar &amp; Fé</span>
+    <span class="hero-chip">Casamento</span>
+    <span class="hero-chip">Conversão</span>
+  </div>
+</div>
+
+<div class="tabs-nav">
+  <div class="tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('videos',this)">▶ 20 Vídeos</button>
+    <button class="tab-btn" onclick="switchTab('stories',this)">📱 30 Stories</button>
+    <button class="tab-btn" onclick="switchTab('estrategia',this)">◇ Estratégia</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     TAB: VÍDEOS
+═══════════════════════════════════ -->
+<div class="tab-panel active" id="tab-videos">
+<div class="wrap">
+  <p class="sec-label">Fundação Estratégica</p>
+  <h2 class="sec-title">Os 3 <em>Pilares</em> de Conteúdo</h2>
+  <div class="pillars-grid">
+    <div class="pc pc1">
+      <div class="pc-num">1</div>
+      <span class="pc-badge">Pilar 01</span>
+      <h3>O Resgate da Identidade</h3>
+      <div class="pc-obj">Autoridade · Medo · Transformação</div>
+      <p>Expõe o custo invisível de viver no "automático": o apagamento da mulher por trás da mãe e esposa. Provoca reconhecimento imediato e comentários emocionais.</p>
+      <p><strong>Objetivo:</strong> Gerar identificação profunda e posicionar Samara como especialista em identidade feminina.</p>
+      <div class="hook-b">"Você parou de sonhar quando os filhos nasceram?"</div>
+      <div class="pc-tags"><span class="pc-tag">Autoridade</span><span class="pc-tag">Conexão</span><span class="pc-tag">Viral</span></div>
+    </div>
+    <div class="pc pc2">
+      <div class="pc-num">2</div>
+      <span class="pc-badge">Pilar 02</span>
+      <h3>Gestão Emocional e Carreira</h3>
+      <div class="pc-obj">Utilidade · Solução Prática · Conversão</div>
+      <p>Conecta o mundo interno (emoções, fé, propósito) com o externo (produtividade, carreira, finanças). Conteúdo ensinável e altamente salvável.</p>
+      <p><strong>Objetivo:</strong> Gerar salvamentos e apresentar a mentoria como a solução prática desejada.</p>
+      <div class="hook-b">"Por que você termina o dia exausta e com a sensação de que não fez nada?"</div>
+      <div class="pc-tags"><span class="pc-tag">Educativo</span><span class="pc-tag">Salvável</span><span class="pc-tag">Venda</span></div>
+    </div>
+    <div class="pc pc3">
+      <div class="pc-num">3</div>
+      <span class="pc-badge">Pilar 03</span>
+      <h3>Esposa Sábia e Lar Abundante</h3>
+      <div class="pc-obj">Segurança · Fé · Ferramentas</div>
+      <p>Ferramentas práticas com fundamento bíblico para casamento, maternidade e clima do lar. O conteúdo mais compartilhado para amigas e maridos.</p>
+      <p><strong>Objetivo:</strong> Compartilhamentos e alcance orgânico pela transformação no lar.</p>
+      <div class="hook-b">"Pare de tentar mudar seu marido. Faça isso primeiro."</div>
+      <div class="pc-tags"><span class="pc-tag">Fé</span><span class="pc-tag">Compartilhável</span><span class="pc-tag">Autoridade</span></div>
+    </div>
+  </div>
+
+  <p class="sec-label">Planejamento Mensal</p>
+  <h2 class="sec-title">Calendário de <em>20 Vídeos</em></h2>
+
+  <!-- S1 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 1 — Abertura: Dor e Reconhecimento</div><div class="wline"></div></div>
+
+  <!-- V1 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">01</div><div class="vt">A mulher que sumiu dentro de casa</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Você lembra da última vez que fez algo só por você — sem culpa?"</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Como a maternidade e o casamento apagam a identidade da mulher gradualmente. Metáfora do "espelho embaçado" — ela ainda existe, mas mal se reconhece.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Comentários + Identificação</span><p style="margin-top:5px">Gerar avalanche de "eu sou assim" nos comentários. Porta de entrada para o público quente.</p></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">Câmera no rosto, sem filtro. "Você sabe o nome dos filmes favoritos dos seus filhos. Mas sabe qual é o seu sonho?"</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 sinais de que você perdeu sua identidade: dormindo no automático, parou de ter planos, seus planos só existem em função dos outros.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Você não sumiu. Só foi colocada em segundo plano. E isso muda a partir de agora." Deixar aberto para engajar.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Comenta aqui: qual foi a última coisa que você fez por você? Pode ser pequena."</span></div>
+  </div></div>
+
+  <!-- V2 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">02</div><div class="vt">3 sinais de que suas emoções estão sabotando sua produtividade</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Você não é preguiçosa. Você está emocionalmente esgotada."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>A falta de produtividade tem raiz emocional: mente cheia de ressentimentos, medos e culpa ocupa o espaço que seria para foco.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Salvamentos + Autoridade</span><p style="margin-top:5px">Conteúdo que as mulheres vão salvar para "reler depois" e compartilhar com amigas.</p></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Você não precisa de mais organização. Precisa de mais equilíbrio emocional."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Os 3 sinais: (1) Começa mil coisas e termina poucas. (2) Procrastina o que mais importa. (3) Sente culpa mesmo quando descansa.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">Gestão emocional como habilidade treinável. Plantar a semente da mentoria.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Salva esse vídeo e me conta: qual dos 3 você mais se identificou?"</span></div>
+  </div></div>
+
+  <!-- V3 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">03</div><div class="vt">O poder da resposta branda — e como isso transforma seu lar</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"A resposta branda desvia o furor. Você sabia que isso é estratégia, não fraqueza?"</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Provérbios 15:1 como âncora. Cenas cotidianas de conflito (filhos, marido, trabalho) e como a tonalidade da resposta muda tudo.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Compartilhamentos + Fé</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Meu marido chegou irritado, eu estava exausta — e eu escolhi responder de um jeito diferente."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Princípio bíblico aplicado de forma prática. Frases concretas que funcionam no dia a dia.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Isso não é submissão cega. É inteligência emocional com raiz bíblica." — posicionar com autoridade.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Manda pra quem precisa ver isso hoje."</span></div>
+  </div></div>
+
+  <!-- V4 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">04</div><div class="vt">Ser mãe presente não significa se apagar</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Sua filha não precisa de uma mãe perfeita. Ela precisa de uma mãe viva."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Desconstruir o mito da "mãe perfeita". Como a presença emocional saudável de uma mulher realizada impacta positivamente os filhos.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Comentários Emocionais + Viral</span><p style="margin-top:5px">Toca em culpa materna universal. Alto potencial viral.</p></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Você foi ensinada a se apagar. E chamaram isso de amor."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">2 perspectivas: filha que cresceu com mãe esgotada vs filha com mãe realizada. O que cada uma aprendeu sobre si mesma.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Cuidar de você é o presente mais profundo que você dá aos seus filhos."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Você se reconheceu aqui? Me conta nos comentários."</span></div>
+  </div></div>
+
+  <!-- V5 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">05</div><div class="vt">Como ser alta performance sem sacrificar o jantar com a família</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Alta performance não é trabalhar mais. É trabalhar com propósito."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Produtividade e família não são opostos. Conceito de "ritmo intencional": blocos de foco profundo + presença real em casa.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Salvamentos + Conversão</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"A mulher que trabalha 12h vs a que trabalha 6h com foco. Quem chega mais longe?"</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 estratégias: horários sagrados, regra do "não disponível" + âncora noturna (jantar sem tela).</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">Teaser da mentoria: "Dentro do meu programa, mergulhamos fundo nisso. Link na bio."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Salva pra aplicar hoje à noite. Você consegue desligar do trabalho quando chega em casa?"</span></div>
+  </div></div>
+
+  <!-- S2 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 2 — Aprofundamento: Feridas e Ferramentas</div><div class="wline"></div></div>
+
+  <!-- V6 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">06</div><div class="vt">5 minutos que mudam o clima da sua casa</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"Você governa o tom do lar. Mesmo sem perceber."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Ritual matinal de 5 minutos (oração, intenção do dia, afirmação de fé) que muda a energia e, consequentemente, o clima da casa.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Salvamentos + Compartilhamento</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Antes de abrir o Instagram, antes de ver as mensagens, faça isso por 5 minutos."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Mostrar o ritual: respiração + versículo do dia + frase de intenção. Câmera real, cotidiano.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Sua família sente a diferença. Mesmo que você não perceba ainda."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Salva e tenta amanhã de manhã. Me conta o resultado nos comentários."</span></div>
+  </div></div>
+
+  <!-- V7 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">07</div><div class="vt">O silêncio que está destruindo sua essência</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Não é a gritaria que apaga a mulher. É o silêncio que ela aceita sobre si mesma."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Sonhos não verbalizados, desejos que a mulher parou de mencionar. Esses silêncios acumulam e apagam a identidade.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Comentários + Conexão Profunda</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Ela parou de falar dos próprios sonhos. E achou normal." Testemunho real.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Por que isso acontece: condicionamento cultural + confusão entre abnegação e servidão. Distinção bíblica.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Qual foi o último sonho que você guardou em silêncio?" — pergunta que abre comentários.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Me conta aqui embaixo: tem um sonho que você parou de falar? Qual é?"</span></div>
+  </div></div>
+
+  <!-- V8 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">08</div><div class="vt">Como a desorganização emocional custa dinheiro</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Você não tem problema financeiro. Você tem problema emocional que aparece no extrato."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Conectar estados emocionais (ansiedade, culpa, esgotamento) com decisões financeiras ruins: compras por impulso, subcobrança, desistência de oportunidades.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Salvamentos + Venda</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Emoções mal geridas custam mais do que qualquer curso de finanças pode resolver."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 exemplos: compra compensatória, dificuldade de cobrar clientes, burnout que gerou cancelamento de projetos.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">Gestão emocional como investimento, não gasto. Mencionar mentoria.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Se você quer entender como suas emoções afetam seus resultados, manda 'QUERO' aqui."</span></div>
+  </div></div>
+
+  <!-- V9 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">09</div><div class="vt">Resgatando o romance depois dos filhos</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"Depois dos filhos, o casal sobreviveu. Mas o romance, será que ainda existe?"</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Distanciamento emocional pós-filhos é real e comum. 3 gestos práticos para reaquecer a conexão sem romantismo excessivo.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Compartilhamentos + Engajamento</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"A gente para de namorar o marido aos poucos. E um dia olha para o lado e vê um colega de apartamento."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 gestos: o elogio específico, o toque intencional, a conversa sem assunto de filho ou dinheiro.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Pequenos gestos constantes valem mais que grandes gestos esporádicos."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Manda esse vídeo pro seu marido agora. Depois me conta a reação dele."</span></div>
+  </div></div>
+
+  <!-- V10 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">10</div><div class="vt">A confusão de identidade que destrói famílias sem avisar</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Quando a mãe não sabe quem é, os filhos também não aprendem."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>A mulher sem identidade própria projeta inseguranças nos filhos e no casamento sem perceber. Perspectiva de autoridade com ancoragem bíblica.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Autoridade + Conversão</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Como você espera que seus filhos saibam quem são, se você mesma perdeu isso?"</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Filhos absorvem a identidade emocional da mãe. Exemplos de comportamentos que revelam isso.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">O trabalho de identidade como legado familiar. Soft sell da mentoria.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Se quer deixar um legado diferente, meu link de mentoria está na bio."</span></div>
+  </div></div>
+
+  <!-- S3 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 3 — Virada: Solução e Transformação</div><div class="wline"></div></div>
+
+  <!-- V11 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">11</div><div class="vt">O que mudou na minha vida quando parei de viver no automático</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Eu acordava, cumpria, dormia. E chamava isso de vida."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Testemunho pessoal ou de mentoriada. Antes e depois concreto: não apenas emocional, mas em resultados reais de carreira, relacionamento e saúde mental.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Conexão + Prova Social</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">Narrativa honesta do "automático": rotina pesada, ausência de presença real, sensação de vazio.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">O ponto de virada. 3 resultados concretos depois da transformação.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Se eu consegui, você também pode. E não precisa fazer isso sozinha."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Me conta: você se sente assim também? Qual parte mais te tocou?"</span></div>
+  </div></div>
+
+  <!-- V12 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">12</div><div class="vt">Como criar ambiente de paz quando tudo ao redor é caos</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"A paz do lar não começa na arrumação da casa. Começa na arrumação de quem a governa."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Diferenciar ambiente físico de emocional. 3 práticas para regular o próprio estado antes de entrar em conflito com a família.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Salvamentos + Compartilhamento</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Cheguei em casa depois de um dia horrível. Todos me esperando. E eu precisei pausar."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 práticas: pausa de 2 min antes de entrar, âncora de intenção ("como quero ser hoje?"), regulação do tom de voz.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Você não controla o caos. Mas controla como você entra nele."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Salva para o dia que você mais precisar. E manda para uma amiga."</span></div>
+  </div></div>
+
+  <!-- V13 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">13</div><div class="vt">Você não precisa de mais força. Precisa de mais sabedoria.</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"A mulher forte que tudo aguenta é um mito. A governante sábia é real."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Desconstruir o ideal de "mulher guerreira que nunca cai". Trocar "suportar tudo" por "governar com sabedoria". Base em Provérbios 31.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Opinião Forte + Viral</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Esse negócio de 'mulher que não cansa' está destruindo mulheres reais."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Diferença entre força bruta (resistir, aguentar) e sabedoria (discernir, selecionar, governar). Base bíblica.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"A mulher de Pv31 não era forte por suportar tudo. Era sábia por saber o que valia a pena."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Concorda ou discorda? Me conta aqui. Esse debate é importante."</span></div>
+  </div></div>
+
+  <!-- V14 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">14</div><div class="vt">Fé aplicada: como os princípios bíblicos funcionam no caos moderno</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"A Bíblia não foi escrita para quem tem tempo. Foi escrita para quem está no meio da tempestade."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Pegar 1 versículo e mostrar como ele se aplica em situação específica do dia a dia (trabalho, filhos, casamento). A fé não é abstrata.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Compartilhamento + Fé + Autoridade</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">Situação real do cotidiano: reunião que deu errado, filho em crise, cansaço extremo.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">O versículo como resposta prática, não consolo vago. Aplicação concreta.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"A fé não te tira do caos. Te dá sabedoria dentro dele."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Qual versículo tem te sustentado ultimamente? Compartilha aqui, vou ler todos."</span></div>
+  </div></div>
+
+  <!-- V15 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">15</div><div class="vt">Pare de tentar mudar seu marido. Faça isso primeiro.</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"Toda mulher que transformou o casamento começou se transformando."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>A busca por mudança no marido é uma forma de evitar olhar para si. 3 atitudes que a mulher pode tomar — sem esperar o cônjuge.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Comentários Polarizados + Viral</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Já recebi centenas de mensagens sobre casamento. E 90% começam com 'meu marido deveria…'"</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 atitudes: parar de cobrar e começar a admirar; comunicar desejo em vez de acusar; cuidar da própria energia primeiro.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Não é passividade. É estratégia." Validar a opinião forte.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Você concorda? Me conta — faz parte do debate."</span></div>
+  </div></div>
+
+  <!-- S4 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 4 — Conversão: Propósito e Próximo Passo</div><div class="wline"></div></div>
+
+  <!-- V16 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">16</div><div class="vt">O que é a mentoria e como ela transforma sua vida de dentro para fora</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Mais de 200 mulheres já passaram por esse processo. O que elas têm em comum?"</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Apresentação da mentoria de forma narrativa — não pitch de venda, mas história de transformação. O que é, como funciona, para quem é.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Venda + Prova Social</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Ela chegou exausta. Saiu governando." — resultado marcante de aluna.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">3 pilares da mentoria: identidade, gestão emocional, vida intencional. Como funciona na prática.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">CTA direto para o link na bio.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Se você se reconheceu em alguma dessas histórias, o link da minha mentoria está na bio. Dá o primeiro passo."</span></div>
+  </div></div>
+
+  <!-- V17 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">17</div><div class="vt">Por que mulheres inteligentes continuam presas no mesmo ciclo</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Não é falta de informação. É falta de transformação."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Mais conhecimento não garante mudança. A transformação real exige acompanhamento, responsabilidade e método.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Autoridade + Conversão</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Você já leu livro, fez curso, ouviu podcast — e ainda sente que trava no mesmo lugar?"</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">O gap entre saber e ser. Por que método + mentoria aceleram o que o autoconhecimento sozinho não consegue.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">A mentoria como a ponte entre o que ela sabe e quem ela pode se tornar.</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Se você quer sair do ciclo, clica no link da bio e conhece a mentoria."</span></div>
+  </div></div>
+
+  <!-- V18 -->
+  <div class="vcard vc3"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">18</div><div class="vt">O que a mulher de Provérbios 31 te ensina sobre ambição e lar</div><span class="pchip">Pilar 03 · Lar</span></div>
+    <div class="hook-hl">"Ela comprava terras, negociava, cuidava do lar — e era elogiada por isso."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Reinterpretar Provérbios 31: ela não era submissa e apagada — era empreendedora, intencional e governante.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Autoridade Bíblica + Viral</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Você já leu Provérbios 31 com olhos de empreendedora? Porque essa mulher era uma CEO."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Versículos específicos em linguagem moderna: ela investia, liderava, tinha propósito além da casa.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">"Ser esposa sábia e mulher realizada não são opostos. Nunca foram."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Compartilha com quem precisa ouvir isso. Esse texto merece uma nova leitura."</span></div>
+  </div></div>
+
+  <!-- V19 -->
+  <div class="vcard vc1"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">19</div><div class="vt">A mulher que eu era antes e quem me tornei — bastidores reais</div><span class="pchip">Pilar 01 · Identidade</span></div>
+    <div class="hook-hl">"Não vim de um lugar perfeito. Vim de um lugar real."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Bastidores e vulnerabilidade. Jornada pessoal: quem ela era antes, o ponto de virada, o que mudou. Humanizar para converter.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Conexão Profunda + Conversão</span><p style="margin-top:5px">Vídeo que gera confiança máxima. Pré-requisito emocional para a compra.</p></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Essa era eu há X anos. Exausta, perdida, tentando ser tudo para todos."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">A virada: o momento que tudo mudou. O que fez, com quem aprendeu, o primeiro passo real.</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">Resultados reais (família, carreira, saúde mental). "Foi por isso que criei a mentoria."</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Se minha história tocou a sua, me manda uma mensagem. Quero conhecer a sua."</span></div>
+  </div></div>
+
+  <!-- V20 -->
+  <div class="vcard vc2"><div class="vs"></div><div class="vi">
+    <div class="vh"><div class="vn">20</div><div class="vt">Seu novo capítulo começa hoje — e não precisa ser perfeito</div><span class="pchip">Pilar 02 · Gestão</span></div>
+    <div class="hook-hl">"Pare de esperar estar pronta. Comece sendo real."</div>
+    <div class="vinfo-grid">
+      <div class="ib"><label>Ideia Central</label><p>Fechamento do mês com mensagem de esperança e chamada à ação. Encerrar o ciclo com energia de recomeço. Apresentar o próximo passo.</p></div>
+      <div class="ib"><label>Objetivo</label><span class="obj-b">Conversão Final + Engajamento</span></div>
+    </div>
+    <div class="strbox"><div class="str-lbl">Estrutura do Vídeo</div><div class="str-steps">
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Início</span><span class="stxt">"Esse mês eu te mostrei o custo de viver no automático. Agora vou te mostrar o custo de NÃO mudar."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Meio</span><span class="stxt">Recapitulação emocional do mês. "Você não chegou até aqui por acaso."</span></div></div>
+      <div class="sstep"><div class="sdot"></div><div><span class="slbl">Final</span><span class="stxt">CTA mais forte do mês. Vagas limitadas, urgência real (não falsa).</span></div></div>
+    </div></div>
+    <div class="cta-r"><span class="cta-lbl">CTA</span><span class="cta-txt">"Estou abrindo X vagas para a mentoria este mês. Se você chegou até aqui, esse é seu sinal. Link na bio."</span></div>
+  </div></div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     TAB: STORIES
+═══════════════════════════════════ -->
+<div class="tab-panel" id="tab-stories">
+<div class="wrap">
+  <p class="sec-label">Calendário Diário</p>
+  <h2 class="sec-title">30 Dias de <em>Stories</em> Estratégicos</h2>
+
+  <div class="legend-bar">
+    <span class="leg-title">Formato:</span>
+    <div class="leg-chip"><span style="background:#EDF4FB;color:#2A6EA6;font-size:7px;padding:2px 6px;border-radius:10px;font-weight:700;">📷 FOTO</span></div>
+    <div class="leg-chip"><span style="background:#F0EDFA;color:#5B3DB5;font-size:7px;padding:2px 6px;border-radius:10px;font-weight:700;">🎥 VÍDEO</span></div>
+    <div class="leg-chip"><span style="background:#FBF3EB;color:#8B5E2A;font-size:7px;padding:2px 6px;border-radius:10px;font-weight:700;">🎨 ARTE</span></div>
+    <span class="leg-title" style="margin-left:4px;">Interação:</span>
+    <div class="leg-chip"><div class="leg-dot" style="background:#E8827A"></div>Enquete</div>
+    <div class="leg-chip"><div class="leg-dot" style="background:#5C9E78"></div>Caixinha</div>
+    <div class="leg-chip"><div class="leg-dot" style="background:#B89060"></div>Reação🔥</div>
+    <div class="leg-chip"><div class="leg-dot" style="background:#9070C0"></div>Votação</div>
+    <div class="leg-chip"><div class="leg-dot" style="background:#7A5540"></div>CTA</div>
+    <div class="leg-chip"><div class="leg-dot" style="background:#C0B0A8"></div>Salvar</div>
+  </div>
+
+  <div class="search-bar">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Buscar por tema, palavra-chave..." oninput="filterDays()">
+  </div>
+
+  <div class="filter-row">
+    <button class="fbtn on" onclick="filterTag('todos',this)">Todos</button>
+    <button class="fbtn" onclick="filterTag('fé',this)">Fé</button>
+    <button class="fbtn" onclick="filterTag('identidade',this)">Identidade</button>
+    <button class="fbtn" onclick="filterTag('sessão',this)">Sessões</button>
+    <button class="fbtn" onclick="filterTag('depoimento',this)">Depoimentos</button>
+    <button class="fbtn" onclick="filterTag('casamento',this)">Casamento</button>
+    <button class="fbtn" onclick="filterTag('conversão',this)">Conversão</button>
+    <button class="fbtn" onclick="filterTag('família',this)">Família</button>
+  </div>
+
+  <div class="prog-row" id="progRow"></div>
+
+  <!-- SEMANA 1 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 1 — Abertura: Dor, Reconhecimento e Fé</div><div class="wline"></div></div>
+
+  <!-- DIA 1 -->
+  <div class="day-card theme-fe" data-tags="fé,identidade" id="d1">
+    <div class="day-head" onclick="toggleDay('d1')">
+      <div class="day-num-block"><div class="day-num">01</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Café com Deus — O Primeiro Gesto do Dia</div><div class="day-theme">Abertura de ciclo · Fé antes de tudo</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-brown">Rotina</span><span class="dtag dtag-gold">Conexão</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">☕ Devocional + café</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Foto editorial: livro devocional aberto, caneta, café fumegando. Luz natural, identidade visual marrom e dourado. Mostrar a página com anotação visível.</p>
+          <div class="s-hl">"Antes de abrir qualquer tela, esse momento aqui. Café com Deus primeiro."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📖 Versículo do mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Arte limpa com o versículo que vai reger o mês. Design com paleta marrom/dourado. Só o versículo e a referência bíblica — sem sobrecarga de texto.</p>
+          <div class="s-hl">"Esse versículo vai ser o norte do meu mês. Salva aqui pra ter com você também."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🌿 Intenção do mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Vídeo breve 15s. Tom íntimo, como se falasse para uma amiga. Terminar com enquete de identificação no próprio story.</p>
+          <div class="s-hl">"Esse mês eu decidi: menos automático, mais propósito. Você também está nessa? Sim / Ainda não."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">💬 Caixinha de abertura</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div>
+          <p class="s-desc">Vídeo curto abrindo a caixinha. Pergunta simples e ampla que vai alimentar conteúdo pelos próximos dias.</p>
+          <div class="s-hl">"Me conta uma coisa: qual é a área da sua vida que mais precisa de atenção agora?"</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 2 -->
+  <div class="day-card theme-id" data-tags="identidade,casamento" id="d2">
+    <div class="day-head" onclick="toggleDay('d2')">
+      <div class="day-num-block"><div class="day-num">02</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">A Mulher que Sumiu Dentro de Casa</div><div class="day-theme">Identidade · Dor profunda · Alta identificação</div><div class="day-tags"><span class="dtag dtag-rose">Identidade</span><span class="dtag dtag-rose">Viral</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Vídeo — Provocação</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Câmera no rosto, sem filtro excessivo. Tom sério mas acolhedor. Olhar direto. 20-25 segundos entregando a provocação sem dar a resposta ainda.</p>
+          <div class="s-hl">"Você sabe os filmes favoritos dos seus filhos. Mas… quando foi a última vez que você pensou no seu próprio sonho?"</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📝 Os 3 sinais</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Arte com texto: "3 sinais de que você perdeu sua identidade". Design clean com cor marrom e tipografia refinada. Listar os 3 de forma direta e impactante.</p>
+          <div class="s-hl">"Você parou de ter planos próprios. Seus desejos só existem em função dos outros. E você acha que está tudo bem."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Virada — Esperança</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Mesmo setup de câmera, tom mais leve. "Mas isso tem solução. E começa com uma decisão." Terminar com enquete de identificação no story.</p>
+          <div class="s-hl">"Você se reconheceu em algum desses sinais? Sim, sou eu / Não, estou bem."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">💬 Resposta das caixinhas do Dia 1</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Resposta</span></div></div>
+          <p class="s-desc">Selecionar 2 respostas da caixinha do dia anterior que se encaixam no tema de hoje. Mostrar o print e responder em vídeo breve, conectando com a dor de identidade.</p>
+          <div class="s-hl">"Ela me respondeu isso ontem. E eu precisei parar para pensar antes de responder."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 3 -->
+  <div class="day-card theme-ses" data-tags="sessão,autoridade" id="d3">
+    <div class="day-head" onclick="toggleDay('d3')">
+      <div class="day-num-block"><div class="day-num">03</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Bastidores de Sessão — Por Trás da Transformação</div><div class="day-theme">Autoridade · Bastidores reais · Prova de trabalho</div><div class="day-tags"><span class="dtag dtag-gold">Sessão</span><span class="dtag dtag-brown">Autoridade</span><span class="dtag dtag-sage">Bastidores</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">☕ Preparação da manhã</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Foto do momento antes da sessão: café, caderno com anotações do plano da aluna (sem revelar o nome), computador aberto. Tom de cuidado e preparo.</p>
+          <div class="s-hl">"Meu primeiro compromisso do dia é com quem decidiu que chegou a hora de mudar."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📱 Tela da videochamada</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 PRINT</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Print ou foto da tela com a aluna (autorizada, nome coberto). Expressão visível. Adicionar texto de sobreposição com a frase do dia da sessão.</p>
+          <div class="s-hl">"Definindo metas. Alinhando propósito. Um plano bem estruturado pode te levar a algo extraordinário."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Reflexão pós-sessão</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Vídeo espontâneo, do carro ou da cadeira logo após. Compartilhar um insight que surgiu (sem identificar a aluna). Tom de gratidão e propósito.</p>
+          <div class="s-hl">"Concluído mais um atendimento cheio de insights. Hoje ela desbloqueou algo que estava travado há anos."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📊 Enquete de identificação</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Aproveitar o momentum da sessão para criar identificação. Enquete simples que convida a seguidora a se reconhecer na situação da aluna.</p>
+          <div class="s-hl">"Você já teve a sensação de que está travada num ciclo que não consegue quebrar sozinha? Sim / Não, consigo sozinha."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 4 -->
+  <div class="day-card theme-fe" data-tags="fé,família" id="d4">
+    <div class="day-head" onclick="toggleDay('d4')">
+      <div class="day-num-block"><div class="day-num">04</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Devocional com Benjamin — Fé em Família</div><div class="day-theme">Família · Fé prática · Humanidade</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-rose">Família</span><span class="dtag dtag-gold">Conexão</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📖 Benjamin + Bíblia</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Foto ou vídeo curto do momento de leitura com o filho. Ele segurando a bíblia infantil, ou os dois juntos. Legenda afetiva e genuína.</p>
+          <div class="s-hl">"Plantar a fé de manhã cedo com ele. O melhor investimento que eu poderia fazer."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Reflexão — Mãe e Fé</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Vídeo breve sobre criar um filho na fé quando a rotina é caótica. Honesto, sem romantizar. "Não é sempre fácil, mas é sempre necessário."</p>
+          <div class="s-hl">"Nem todo dia é perfeito. Mas eu escolho começar com Ele mesmo quando estou cansada."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📊 Enquete — Perfil do Público</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Enquete que revela o perfil do público e alimenta próximos conteúdos. Dois perfis distintos para identificação.</p>
+          <div class="s-hl">"Me conta: você cria seus filhos na fé mas sente que falta consistência? Sim, falta / Não, consigo manter."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🌿 Benjamin brincando</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Story leve, espontâneo, sem texto elaborado. Benjamin no seu mundo. Legenda curta e afetiva que humaniza o perfil sem precisar ser profundo.</p>
+          <div class="s-hl">"Ele não sabe, mas me ensina algo novo todo dia."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 5 -->
+  <div class="day-card theme-dep" data-tags="depoimento,conversão" id="d5">
+    <div class="day-head" onclick="toggleDay('d5')">
+      <div class="day-num-block"><div class="day-num">05</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Terça de Transformação — Depoimento Real</div><div class="day-theme">Prova social · Conversão suave · Emoção</div><div class="day-tags"><span class="dtag dtag-gold">Depoimento</span><span class="dtag dtag-brown">Conversão</span><span class="dtag dtag-rose">Prova Social</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Contexto antes do depoimento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">NUNCA postar o print direto. Primeiro criar contexto: quem era essa aluna antes (perfil genérico), qual era a dor. Criar curiosidade antes de mostrar o resultado.</p>
+          <div class="s-hl">"Ela chegou até mim completamente perdida. Não sabia mais quem era além de mãe e esposa. Hoje ela me mandou isso…"</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📱 Print do depoimento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 PRINT</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Print da mensagem real (nome preservado se necessário). Adicionar sticker de coração como sobreposição. Design clean, sem poluição visual.</p>
+          <div class="s-hl">"Isso é o que acontece quando a mulher decide sair do automático e viver com intenção."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 Reação emocional da Samara</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Vídeo reativo — emoção genuína, sem teatralidade. Falar o que sentiu ao ler aquilo. Isso converte mais do que qualquer copy de vendas.</p>
+          <div class="s-hl">"Quando eu li isso, precisei parar. Porque é exatamente pra isso que eu faço o que faço."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎯 CTA suave para mentoria</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div>
+          <p class="s-desc">Não vender com pressão — convidar. "Se você sentiu que também quer isso, o próximo passo é simples." Link na bio ou "manda EU aqui".</p>
+          <div class="s-hl">"A próxima história de transformação pode ser a sua. Mas só você pode dar o primeiro passo."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 6 -->
+  <div class="day-card theme-cas" data-tags="casamento,identidade" id="d6">
+    <div class="day-head" onclick="toggleDay('d6')">
+      <div class="day-num-block"><div class="day-num">06</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Pare de Tentar Mudar Seu Marido</div><div class="day-theme">Polêmica saudável · Casamento · Alto engajamento</div><div class="day-tags"><span class="dtag dtag-rose">Casamento</span><span class="dtag dtag-rose">Polêmica</span><span class="dtag dtag-gold">Viral</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">💄 Se arrumando + fala estratégica</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Vídeo no espelho se arrumando. Câmera captura o rosto e o processo. Fala breve e provocadora para prender do primeiro segundo.</p>
+          <div class="s-hl">"Já recebi centenas de mensagens sobre casamento. E 90% começam assim: 'Meu marido deveria…'"</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🎥 A virada de perspectiva</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Desenvolver a ideia: a busca por mudar o marido geralmente é forma de evitar olhar para si. Dizer com firmeza mas sem julgamento. Terminar com enquete.</p>
+          <div class="s-hl">"Toda mulher que transformou o casamento começou se transformando. Isso te incomoda ou te liberta? Incomoda / Liberta."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📝 3 atitudes que mudam o casamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Arte ou texto sobreposição com as 3 atitudes: parar de cobrar e começar a admirar / comunicar desejo em vez de acusar / cuidar da própria energia primeiro.</p>
+          <div class="s-hl">"Não é passividade. É inteligência emocional com raiz bíblica. Salva isso."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">💬 Caixinha de casamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div>
+          <p class="s-desc">Abrir para o debate. "Qual é sua maior dificuldade no casamento agora?" As respostas alimentam conteúdo por dias.</p>
+          <div class="s-hl">"Me conta: qual é o maior desafio no seu casamento hoje? Pode ser honesta aqui."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIA 7 -->
+  <div class="day-card theme-conv" data-tags="conversão,identidade,fé" id="d7">
+    <div class="day-head" onclick="toggleDay('d7')">
+      <div class="day-num-block"><div class="day-num">07</div><div class="day-num-lbl">Dia</div></div>
+      <div class="day-info"><div class="day-title">Fechamento de Semana — Reflexão e Intenção</div><div class="day-theme">Encerramento · Fé · Preparo para próxima semana</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-brown">Reflexão</span><span class="dtag dtag-gold">Conexão</span></div></div>
+      <div class="day-chev">▼</div>
+    </div>
+    <div class="day-body">
+      <div class="seq-label">Sequência de Stories</div>
+      <div class="story-seq">
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🌅 Reflexão de fim de semana</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Vídeo tranquilo, tom mais leve. Uma palavra ou frase que resume os últimos 7 dias. Câmera sem pressa. Falar sobre o que a semana ensinou.</p>
+          <div class="s-hl">"Essa semana me ensinou que o crescimento não precisa ser barulhento pra ser real."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📖 Versículo do fim de semana</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div>
+          <p class="s-desc">Arte simples com versículo que surgiu durante a semana nas sessões ou no devocional pessoal. Diferente do versículo do mês.</p>
+          <div class="s-hl">"Esse versículo ficou comigo essa semana. Salva se ele chegou até você também."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">🌿 Família + descanso</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div>
+          <p class="s-desc">Foto ou vídeo de momento familiar leve — Benjamin, passeio, tarde em casa. Mostrar que a governante também descansa. Humaniza e gera desejo no público.</p>
+          <div class="s-hl">"Desligar pra ligar o que importa. Família primeiro."</div>
+        </div></div>
+        <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content">
+          <div class="s-head"><span class="s-type">📊 Prévia da próxima semana</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div>
+          <p class="s-desc">Criar antecipação para os próximos stories. Dar uma "dica" do que vem. Enquete para engajar e coletar preferências do público.</p>
+          <div class="s-hl">"Na semana que vem vou falar sobre algo que ninguém fala com honestidade. Qual prefere? Esgotamento materno / Distância no casamento."</div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMANA 2 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 2 — Aprofundamento: Feridas, Fé e Ferramentas</div><div class="wline"></div></div>
+
+  <!-- DIAS 8-14 condensados com formato detalhado -->
+  <div class="day-card theme-id" data-tags="identidade,fé" id="d8"><div class="day-head" onclick="toggleDay('d8')"><div class="day-num-block"><div class="day-num">08</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Prazer, Samara — Quem Sou e Por Que Faço Isso</div><div class="day-theme">Apresentação · Missão · Novos seguidores</div><div class="day-tags"><span class="dtag dtag-brown">Apresentação</span><span class="dtag dtag-rose">Missão</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📸 Foto editorial — identidade</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Foto de qualidade com identidade visual forte (marrom, dourado). Texto de sobreposição com nome e título. Tom de chegada, não de anúncio.</p><div class="s-hl">"Se você me encontrou hoje: eu sou a Samara. E estou aqui para te ajudar a viver algo extraordinário."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 História real — o antes</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Contar brevemente de onde veio — não o currículo, mas a história humana. A dor que a fez se tornar mentora. 30-40 segundos, câmera íntima.</p><div class="s-hl">"Eu não vim de um lugar perfeito. Vim de um lugar real. E foi lá que tudo começou."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 A missão em 3 frases</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte limpa com a missão em 3 frases curtas e impactantes. Para ser salvo e compartilhado por quem se identifica.</p><div class="s-hl">"Resgatar a identidade da mulher. Fortalecer o lar com sabedoria. Levar vidas do automático ao extraordinário."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Caixinha — "Me conhece?"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Caixinha para engajar novos seguidores e entender como chegaram. Respostas viram conteúdo nos próximos dias.</p><div class="s-hl">"Como você me encontrou? E o que fez você ficar? Me conta aqui."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-eng" data-tags="identidade,viral" id="d9"><div class="day-head" onclick="toggleDay('d9')"><div class="day-num-block"><div class="day-num">09</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">React com Vídeo Viral — Burnout Materno</div><div class="day-theme">Tendência · Polêmica construtiva · Alcance</div><div class="day-tags"><span class="dtag dtag-rose">Viral</span><span class="dtag dtag-brown">React</span><span class="dtag dtag-gold">Engajamento</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🔥 Compartilhar vídeo viral</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 REPOST</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Compartilhar o vídeo nos stories com sticker de "pausa" e pergunta de votação antes de revelar a opinião. Cria suspense e maximiza visualizações.</p><div class="s-hl">"Quando eu vi esse vídeo precisei parar tudo. Você concorda com o que ela diz? Sim / Não."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 React — Opinião da Samara</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo 20-30 segundos com opinião genuína. Não precisa concordar com tudo — a perspectiva diferente gera mais debate. Terminar em aberto.</p><div class="s-hl">"Ela tem razão em uma coisa. Mas tem um detalhe que ninguém está falando sobre isso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Perspectiva bíblica</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Segundo vídeo com perspectiva bíblica e prática sobre o tema. Conectar o viral com o nicho da Samara.</p><div class="s-hl">"A fé não te tira do burnout. Mas te dá uma âncora quando tudo desmorona. Você tem essa âncora? Sim / Ainda busco."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Caixinha do debate</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Convidar para continuar o debate de forma pessoal. Responder os mais impactantes no próximo dia.</p><div class="s-hl">"E você? Já chegou perto da exaustão? Me conta — quero entender a sua realidade."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-ses" data-tags="sessão,depoimento" id="d10"><div class="day-head" onclick="toggleDay('d10')"><div class="day-num-block"><div class="day-num">10</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Selfie com Mentorada + Bastidores Reais</div><div class="day-theme">Prova social · Bastidores · Humanidade no trabalho</div><div class="day-tags"><span class="dtag dtag-gold">Sessão</span><span class="dtag dtag-sage">Bastidores</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📸 Selfie com mentorada</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Se presencial: selfie real. Se online: print da tela (aluna autorizada). Sticker de coração e frase curta sobre o encontro.</p><div class="s-hl">"Hoje foi o dia dela. Pronta para dar o próximo passo nessa jornada."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O que acontece numa sessão?</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Vídeo desmistificando o processo: o que é uma sessão de mentoria na prática. Sem revelar conteúdo da aluna. Terminar com votação para entender interesse.</p><div class="s-hl">"Você sabe o que acontece numa sessão de mentoria? É bem diferente do que você imagina. Quero saber mais / Já sei como funciona."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🗒️ O caderno de anotações</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Foto do caderno com anotações anonimizadas do dia de trabalho. Mostrar o método, o cuidado, o preparo. Bastidor que constrói credibilidade sem discurso.</p><div class="s-hl">"Por trás de cada sessão tem muito preparo. Porque o que acontece ali é sagrado."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 CTA — Vagas abertas</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Natural, não forçado. Depois de mostrar o processo com autenticidade, o CTA flui. "Se você quiser entrar, o próximo passo é simples."</p><div class="s-hl">"Tenho vagas abertas essa semana. Se você se sentiu convocada, manda 'EU QUERO' aqui e eu te explico como funciona."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-fe" data-tags="fé,identidade" id="d11"><div class="day-head" onclick="toggleDay('d11')"><div class="day-num-block"><div class="day-num">11</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Provérbios 31 com Olhos de Mulher Moderna</div><div class="day-theme">Fé aplicada · Reinterpretação bíblica · Autoridade</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-brown">Bíblia</span><span class="dtag dtag-gold">Compartilhamento</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📖 Frase de abertura provocadora</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Arte ou texto sobre fundo neutro com a frase provocadora. Sem contexto ainda — só a afirmação. Deixar a curiosidade aberta.</p><div class="s-hl">"A mulher de Provérbios 31 não era submissa e apagada. Ela era uma CEO com fé."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Desenvolvimento — ela negociava</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Vídeo explicando a releitura: ela comprava terras, vendia tecidos, administrava com estratégia. Perguntar se o público já leu assim.</p><div class="s-hl">"Você já leu esse texto com olhos de empreendedora? Já li assim / Nunca tinha pensado assim."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Os 3 perfis dela hoje</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com os 3 papéis modernos: empreendedora / mãe intencional / esposa sábia. Para salvar e compartilhar.</p><div class="s-hl">"Ser esposa sábia e mulher realizada nunca foram opostos. Ela nunca foram."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📤 CTA de compartilhamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Não pedir para comprar — pedir para compartilhar. Conteúdo de fé tem altíssima taxa de reenvio para grupos e amigas.</p><div class="s-hl">"Manda esse story pra uma mulher que precisa ler isso hoje."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-dep" data-tags="depoimento,conversão" id="d12"><div class="day-head" onclick="toggleDay('d12')"><div class="day-num-block"><div class="day-num">12</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Mentorada Falando em Vídeo — Depoimento ao Vivo</div><div class="day-theme">Máxima prova social · Emoção real · Conversão</div><div class="day-tags"><span class="dtag dtag-gold">Depoimento</span><span class="dtag dtag-rose">Conversão</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Contexto emocional</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Antes de mostrar o vídeo da aluna, criar expectativa. Quem ela é em termos gerais e o que a trouxe para a mentoria.</p><div class="s-hl">"Ela chegou exausta. Sem direção. Achando que estava errada por querer mais da vida."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📹 Vídeo da mentorada</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 REPOST</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Repostar o vídeo/story da aluna falando sobre o acompanhamento. Se ela autorizou o nome, usar. Adicionar sticker de coração.</p><div class="s-hl">"Ela quis compartilhar o que viveu. E eu só tenho gratidão."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Reação da Samara + CTA</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Vídeo reativo, genuíno. Falar sobre o que a mobiliza nessa história. Transição natural para o CTA.</p><div class="s-hl">"É por isso que eu faço o que faço. Participe da LIVE GRATUITA, acesse link na BIO."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📊 Enquete final — filtro de leads</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Fechar com enquete que filtra leads quentes — quem respondeu sim provavelmente está pronta para conversar sobre a mentoria.</p><div class="s-hl">"Você sentiu que a história dela tem algo da sua história? Sim, muito / Não tanto assim."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-cas" data-tags="casamento,fé" id="d13"><div class="day-head" onclick="toggleDay('d13')"><div class="day-num-block"><div class="day-num">13</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Resgatando o Romance Após os Filhos</div><div class="day-theme">Casamento · Prático · Altamente compartilhável</div><div class="day-tags"><span class="dtag dtag-rose">Casamento</span><span class="dtag dtag-gold">Viral</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Abertura honesta</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo direto, sem rodeios. Nomear a realidade que muitas vivem mas poucas falam. Tom compreensivo, nunca julgador.</p><div class="s-hl">"A gente para de namorar o marido aos poucos. E um dia olha pro lado e vê um colega de apartamento."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 3 gestos que reacendem</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com os 3 gestos práticos. Simples, acessíveis, que qualquer mulher pode fazer hoje. Para salvar e mandar pro marido.</p><div class="s-hl">"O elogio específico. O toque intencional. A conversa sem filho ou dinheiro. Salva isso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 A frase que ela não esquece</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo curto entregando a frase-chave do dia com firmeza e suavidade. A frase que deve sair na cabeça dela.</p><div class="s-hl">"Pequenos gestos constantes valem mais que grandes gestos esporádicos. O amor se constrói no cotidiano."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📤 CTA de compartilhamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Conteúdo de casamento é muito compartilhado entre casais e amigas. Aproveitar para expandir o alcance.</p><div class="s-hl">"Manda esse story pro seu marido agora. Depois me conta a reação dele nos comentários do Reel."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-conv" data-tags="conversão,identidade" id="d14"><div class="day-head" onclick="toggleDay('d14')"><div class="day-num-block"><div class="day-num">14</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">2 Semanas — O Que Você Aprendeu?</div><div class="day-theme">Marco · Conexão · Engajamento alto</div><div class="day-tags"><span class="dtag dtag-brown">Marco</span><span class="dtag dtag-gold">Engajamento</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Reflexão de meio de mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo recapitulando os temas das 2 semanas de forma emocional. Não repetir conteúdo — reafirmar o propósito por trás.</p><div class="s-hl">"Duas semanas. Identidade, casamento, fé, transformação. Você ainda está aqui. Isso já é muito."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Caixinha — "O que tocou você?"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Caixinha de feedback orgânico. As respostas revelam o que mais ressoou e guiam o conteúdo das próximas semanas.</p><div class="s-hl">"Desses 14 dias, qual conteúdo mais tocou você? Me conta."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📊 Enquete — o que vem agora?</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Cria antecipação para a segunda metade E coleta preferência do público. Dois temas em disputa.</p><div class="s-hl">"A segunda metade do mês vai ser ainda mais intensa. Qual você quer ver mais? Gestão emocional / Lar e propósito."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🌿 Descanso intencional</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Foto de momento de cuidado próprio — passeio, leitura, família. Mostrar que o descanso também é estratégico.</p><div class="s-hl">"Descansar com intenção é tão produtivo quanto trabalhar. A governante sabe a diferença."</div></div></div>
+  </div></div></div>
+
+  <!-- SEMANA 3 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 3 — Virada: Ferramentas, Soluções e Transformação</div><div class="wline"></div></div>
+
+  <!-- Dias 15-21 com formato detalhado -->
+  <div class="day-card theme-id" data-tags="identidade,fé" id="d15"><div class="day-head" onclick="toggleDay('d15')"><div class="day-num-block"><div class="day-num">15</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Gestão Emocional — Por Que Você Sabota Seus Resultados</div><div class="day-theme">Educativo · Salvável · Alta autoridade</div><div class="day-tags"><span class="dtag dtag-brown">Gestão</span><span class="dtag dtag-gold">Educativo</span><span class="dtag dtag-rose">Salvável</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 A afirmação que para tudo</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Abrir com afirmação contraintuitiva forte. Tom seguro, olhar direto para a câmera. Não explicar ainda — só declarar.</p><div class="s-hl">"Você não precisa de mais organização. Precisa governar com sabedoria."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Os 3 padrões de sabotagem</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com os 3 padrões: começa mil coisas e termina poucas / procrastina o que mais importa / culpa mesmo no descanso.</p><div class="s-hl">"Compartilha se você se identificou com algum padrão."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 A raiz emocional</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Por que esses padrões têm raiz emocional e não comportamental. Dar a perspectiva que a maioria não tem. Enquete de identificação com 3 opções.</p><div class="s-hl">"Qual desses é você mais frequentemente? Começa muito/termina pouco / Procrastina o que importa / Culpa no descanso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 Plantio de mentoria</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Caixinha que coleta leads quentes: quem responde provavelmente quer saber mais sobre a mentoria.</p><div class="s-hl">"Se você quiser entender como trabalhar isso de verdade, envie 'MAPA'."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-fe" data-tags="fé,identidade" id="d16"><div class="day-head" onclick="toggleDay('d16')"><div class="day-num-block"><div class="day-num">16</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">5 Minutos que Mudam o Clima da Sua Casa</div><div class="day-theme">Ferramenta prática · Fé cotidiana · Altamente salvável</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-rose">Prático</span><span class="dtag dtag-gold">Salvável</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O gancho da manhã</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo de manhã cedo, câmera íntima. "Antes de abrir o Instagram, antes de ver as mensagens, eu faço isso."</p><div class="s-hl">"Antes de abrir qualquer tela, 5 minutos que mudam tudo. Deixa eu te mostrar."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📹 Mostrando o ritual na prática</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Vídeo mostrando na prática: respiração + versículo + intenção do dia em voz alta. Real, não encenado. 30-40 segundos.</p><div class="s-hl">"Respira. Lê o versículo. Fala sua intenção em voz alta. 5 minutos. Sua família sente a diferença."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Arte — O Ritual dos 5 Min</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com o passo a passo do ritual. Design clean com identidade visual. Para salvar e usar como referência diária.</p><div class="s-hl">"Salva esse story. Porque amanhã de manhã você vai querer se lembrar disso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Resultado amanhã</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Convidar para experimentar e voltar para contar. Cria loop de engajamento para o dia seguinte.</p><div class="s-hl">"Faz amanhã e volta aqui pra me contar como foi. Sério — eu vou ler todas as respostas."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-ses" data-tags="sessão,conversão" id="d17"><div class="day-head" onclick="toggleDay('d17')"><div class="day-num-block"><div class="day-num">17</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Respondendo a Caixinha — Q&amp;A Profundo</div><div class="day-theme">Engajamento · Autoridade · Construção de confiança</div><div class="day-tags"><span class="dtag dtag-gold">Q&amp;A</span><span class="dtag dtag-brown">Autoridade</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Abertura do Q&amp;A</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Anunciar que vai responder perguntas das caixinhas dos dias anteriores. Criar antecipação mostrando o volume de respostas recebidas.</p><div class="s-hl">"Recebi tantas perguntas essa semana. Vou responder as que tocaram mais fundo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Resposta 1 — Identidade</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Mostrar o print da pergunta e responder em vídeo de 20-30 segundos. Tom de conversa, não de palestra. Aprofundar mas não dar tudo.</p><div class="s-hl">"Ela me perguntou: 'Como sei que perdi minha identidade?' E a resposta me tocou."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Resposta 2 — Casamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Segunda resposta, tema diferente. Criar variedade no Q&A. Terminar com enquete para ver se o tema ressoou.</p><div class="s-hl">"Essa pergunta sobre casamento… muita gente tem esse mesmo nó. Isso te representa? Sim, muito / Não exatamente."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Abrindo nova caixinha</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Encerrar abrindo nova rodada. Criar cultura de que a caixinha é um espaço seguro para perguntas reais.</p><div class="s-hl">"Tem algo que você não conseguiu perguntar ainda? Esse é o momento. Sem julgamento aqui."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-id" data-tags="identidade,viral" id="d18"><div class="day-head" onclick="toggleDay('d18')"><div class="day-num-block"><div class="day-num">18</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Você Não Precisa de Força. Precisa de Sabedoria.</div><div class="day-theme">Opinião forte · Provocação · Fé + Identidade</div><div class="day-tags"><span class="dtag dtag-rose">Identidade</span><span class="dtag dtag-brown">Opinião Forte</span><span class="dtag dtag-gold">Viral</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Opinião provocadora</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Vídeo com opinião forte que vai dividir — "esse negócio de mulher que não cansa está destruindo mulheres reais." Votação imediata para capturar reação.</p><div class="s-hl">"Discordo total desse ideal de 'mulher guerreira que aguenta tudo'. Você concorda comigo? Concordo / Discordo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Desenvolvendo a ideia</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Diferença entre força bruta (resistir, aguentar) e sabedoria (discernir, selecionar, governar). Ancoragem bíblica na mulher de Pv31.</p><div class="s-hl">"A mulher sábia não é forte por suportar tudo. É sábia porque sabe o que vale a pena carregar."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 A frase do dia</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com a frase principal. Design forte, tipografia marcante. Para salvar e compartilhar.</p><div class="s-hl">"Você não precisa de mais força. Precisa de mais sabedoria. E sabedoria se aprende."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Debate aberto</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Convidar para o debate de forma segura. Esse tipo de engajamento é ouro para o algoritmo.</p><div class="s-hl">"Me conta: como você foi ensinada a ser 'forte'? E o que isso custou pra você?"</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-dep" data-tags="depoimento,sessão,conversão" id="d19"><div class="day-head" onclick="toggleDay('d19')"><div class="day-num-block"><div class="day-num">19</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Série Mitos do Casamento Cristão</div><div class="day-theme">Polêmica construtiva · Fé + Casamento · Expansão</div><div class="day-tags"><span class="dtag dtag-rose">Casamento</span><span class="dtag dtag-brown">Fé</span><span class="dtag dtag-rose">Mitos</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Anúncio da série</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Anunciar "Mitos do Casamento Cristão" como algo que vai render debates. Criar antecipação com votação.</p><div class="s-hl">"Vou falar hoje sobre um mito do casamento cristão que já destruiu muitos relacionamentos. Você quer ouvir? Sim, vai / Não sei se aguentarei."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O mito desmontado</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Ex: "Mito: esposa sábia nunca discorda do marido." Desmontá-lo com inteligência e base bíblica. Sem ser radical — ser sábia.</p><div class="s-hl">"Submissão não é silêncio. Submissão é confiar em Deus até quando você tem uma opinião diferente do seu marido."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📊 Enquete — foi polêmico?</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Capturar a reação ao tema polêmico. As respostas alimentam debates nos próximos stories.</p><div class="s-hl">"Esse assunto te incomodou ou te libertou? Incomodou / Libertou."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📤 Teaser do próximo mito</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Criar gancho para o próximo episódio. Perguntar qual mito as seguidoras mais encontraram na vida.</p><div class="s-hl">"Qual mito do casamento cristão você mais cresceu ouvindo? Me conta — próximo ep será sobre isso."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-ses" data-tags="sessão,conversão,fé" id="d20"><div class="day-head" onclick="toggleDay('d20')"><div class="day-num-block"><div class="day-num">20</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">O Que Mudou Quando Parei de Viver no Automático</div><div class="day-theme">Testemunho · Bastidores pessoais · Prova de transformação</div><div class="day-tags"><span class="dtag dtag-brown">Testemunho</span><span class="dtag dtag-gold">Conversão</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O antes — sem romantizar</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Testemunho honesto do período de piloto automático. Não enfeitar o sofrimento — a autenticidade converte mais.</p><div class="s-hl">"Eu acordava, cumpria a agenda, dormia. E chamava aquilo de vida. Mas algo estava apagado em mim."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O ponto de virada</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">O momento que mudou tudo — sem dramatizar, mas com intensidade real. O que provocou. O que ela fez de diferente.</p><div class="s-hl">"E então aconteceu algo que não me deixou continuar fingindo que estava tudo bem."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Os 3 resultados reais</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com 3 resultados concretos — não vagos. Específicos: relação com o filho, clareza de propósito, casamento.</p><div class="s-hl">"Esses foram os 3 resultados reais quando parei de viver no automático. Salva pra lembrar que é possível."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 CTA — "E você?"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Depois do testemunho, o CTA flui de forma completamente natural. É um convite baseado em experiência real.</p><div class="s-hl">"Se eu consegui, você também pode. E não precisa fazer isso sozinha. O link da mentoria está na bio."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-conv" data-tags="conversão,fé,identidade" id="d21"><div class="day-head" onclick="toggleDay('d21')"><div class="day-num-block"><div class="day-num">21</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Releitura de Versículo — Devocional em Vídeo</div><div class="day-theme">Fé prática · Aplicação cotidiana · Compartilhável</div><div class="day-tags"><span class="dtag dtag-rose">Fé</span><span class="dtag dtag-brown">Devocional</span><span class="dtag dtag-gold">Compartilhável</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">☕ Café + abertura bíblica</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Foto do devocional e café. Introduzir o versículo com contexto de como apareceu na vida dela recentemente.</p><div class="s-hl">"Esse versículo chegou até mim essa semana no momento mais necessário."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Aplicação prática</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Pegar o versículo e aplicar a situação cotidiana real. Mostrar como a fé não é abstrata.</p><div class="s-hl">"A Bíblia não foi escrita pra quem tem tempo. Foi escrita pra quem está no meio da tempestade."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Arte com o versículo</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte clean com o versículo na identidade visual. Para salvar, enviar em grupos de WhatsApp, usar como papel de parede.</p><div class="s-hl">"Salva esse versículo. Pode ser exatamente o que alguém precisava ver hoje."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 "Qual é o seu versículo?"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Caixinha que cria comunidade: pedir o versículo favorito das seguidoras. Responder os mais enviados no dia seguinte.</p><div class="s-hl">"Qual versículo tem te sustentado ultimamente? Me conta — vou ler todos."</div></div></div>
+  </div></div></div>
+
+  <!-- SEMANA 4 -->
+  <div class="wdiv"><div class="wline"></div><div class="wpill">◈ Semana 4 — Conversão: Propósito, Prova e Próximo Passo</div><div class="wline"></div></div>
+
+  <!-- Dias 22-30 -->
+  <div class="day-card theme-dep" data-tags="depoimento,conversão" id="d22"><div class="day-head" onclick="toggleDay('d22')"><div class="day-num-block"><div class="day-num">22</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Depoimento em Série — Antes e Depois Real</div><div class="day-theme">Máxima conversão · Prova social em profundidade</div><div class="day-tags"><span class="dtag dtag-gold">Depoimento</span><span class="dtag dtag-rose">Conversão</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O antes — dor da aluna</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Contar o "antes" com riqueza emocional. Criar identificação máxima antes de revelar o resultado.</p><div class="s-hl">"Ela veio para a mentoria sem saber o que queria. Só sabia que não conseguia continuar como estava."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📱 O depoimento completo</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 PRINT</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Print ou vídeo do depoimento completo. Dar tempo para a seguidora ler. Sem sobreposição de texto — o depoimento fala por si.</p><div class="s-hl">"Lê com calma. Cada linha aqui representa um trabalho profundo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O que a transformação exigiu</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Desmistificar o processo: não foi magia — foi decisão, consistência e método. Enquete filtra leads quentes.</p><div class="s-hl">"Essa transformação não foi fácil. Mas valeu. Você está pronta para o que essa mudança exige? Sim, estou / Ainda tenho medo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 CTA com urgência real</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">CTA mais direto da semana 4. Urgência real (número de vagas, prazo real). NUNCA inventar escassez falsa.</p><div class="s-hl">"Tenho X vagas para o próximo ciclo. Se você está pronta, o link está na bio. Não pra quem quer um dia — pra quem decidiu que é agora."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-id" data-tags="identidade,fé,conversão" id="d23"><div class="day-head" onclick="toggleDay('d23')"><div class="day-num-block"><div class="day-num">23</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Por Que Mulheres Inteligentes Ficam Presas no Mesmo Ciclo</div><div class="day-theme">Autoridade máxima · Conversão direta · Educativo</div><div class="day-tags"><span class="dtag dtag-brown">Autoridade</span><span class="dtag dtag-gold">Conversão</span><span class="dtag dtag-rose">Educativo</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 A pergunta que para</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Abrir com a pergunta que identifica a dor do público inteligente que trava. Votação para identificação imediata.</p><div class="s-hl">"Você já leu livro, fez curso, ouviu podcast — e ainda sente que trava no mesmo lugar? Sim / Não consigo me ver assim."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O gap — saber vs ser</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Explicar o gap entre saber e ser. Por que informação sozinha não transforma.</p><div class="s-hl">"Não é falta de informação. É falta de transformação. E isso é uma coisa completamente diferente."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 O que acelera a mudança</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com os 3 elementos: método + acompanhamento + responsabilidade.</p><div class="s-hl">"Método. Acompanhamento. Responsabilidade. É isso que a mentoria oferece que o conteúdo gratuito não pode dar."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-brown">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 CTA — a ponte</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Apresentar a mentoria como a ponte entre o que ela sabe e quem ela pode ser. CTA direto mas sem pressão.</p><div class="s-hl">"A mentoria é a ponte entre o que você sabe e quem você pode se tornar. O link está na bio."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-fe" data-tags="fé,família" id="d24"><div class="day-head" onclick="toggleDay('d24')"><div class="day-num-block"><div class="day-num">24</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">A Paz do Lar Começa em Você</div><div class="day-theme">Ferramenta · Fé + Gestão emocional · Salvável</div><div class="day-tags"><span class="dtag dtag-rose">Lar</span><span class="dtag dtag-brown">Gestão</span><span class="dtag dtag-gold">Prático</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Cena real — chegada em casa</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Narrativa de uma tarde difícil. Como ela se prepara emocionalmente antes de entrar. Câmera íntima, real.</p><div class="s-hl">"Hoje cheguei exausta. Mas antes de abrir a porta, fiz uma coisa que mudou tudo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 As 3 práticas antes de entrar</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com 3 práticas: pausa de 2 min / âncora de intenção / regulação do tom de voz. Para salvar e aplicar hoje.</p><div class="s-hl">"Você não controla o caos dentro de casa. Mas controla como você entra nele. Salva isso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🌿 Benjamin + momento de paz</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Foto ou vídeo do momento de paz com o filho depois de aplicar as práticas. Mostrar o resultado, não só o método.</p><div class="s-hl">"E foi exatamente como eu imaginei. Valeu a pausa."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 "Me conta o seu"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Convidar para compartilhar estratégias próprias de transição lar-trabalho. Cria conteúdo coletivo.</p><div class="s-hl">"E você? O que você faz antes de entrar em casa depois de um dia pesado?"</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-ses" data-tags="sessão,conversão" id="d25"><div class="day-head" onclick="toggleDay('d25')"><div class="day-num-block"><div class="day-num">25</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Antes eu Achava… Hoje eu Sei</div><div class="day-theme">Formato viral · Identificação + Transformação</div><div class="day-tags"><span class="dtag dtag-gold">Viral</span><span class="dtag dtag-rose">Formato</span><span class="dtag dtag-brown">Transformação</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Antes eu achava — identidade</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Formato de contraste. Câmera direta, tom pessoal. O "antes" — crença limitante real que a Samara teve.</p><div class="s-hl">"Antes eu achava que precisava resolver tudo sozinha para ser boa mãe. Hoje eu sei que pedir ajuda é sabedoria, não fraqueza."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Antes eu achava — casamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Segundo round do formato. Tema: casamento. Terminar com enquete para identificação.</p><div class="s-hl">"Antes eu achava que mudar o casamento dependia do meu marido. Hoje eu sei que começou quando eu mudei. Você ainda está no 'antes'? Sim / Já passei por isso."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Arte — convite para completar</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Arte com espaço em branco: "Antes eu achava que ___. Hoje eu sei que ___." Convidar o público a completar. Gera conteúdo gerado por usuário.</p><div class="s-hl">"Completa aqui: 'Antes eu achava ___. Hoje eu sei ___.' Vou responder os que mais tocarem."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📤 Compartilhar com quem precisa</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Esse formato é muito compartilhado. Pedir para marcar e enviar para amigas que ainda estão no "antes".</p><div class="s-hl">"Manda esse story pra uma amiga que ainda está presa no 'antes'. Às vezes só precisamos de alguém que acredita no nosso 'hoje'."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-dep" data-tags="depoimento,conversão" id="d26"><div class="day-head" onclick="toggleDay('d26')"><div class="day-num-block"><div class="day-num">26</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Respondendo Histórias — "Me Manda a Sua"</div><div class="day-theme">Comunidade · Prova social coletiva · Engajamento</div><div class="day-tags"><span class="dtag dtag-rose">Comunidade</span><span class="dtag dtag-gold">Engajamento</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Introdução — histórias recebidas</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Falar sobre as histórias que chegaram via caixinha nos últimos dias. Criar o sentimento de comunidade — "vocês não estão sozinhas".</p><div class="s-hl">"Vocês me mandaram tantas histórias. Eu li cada uma. Preciso compartilhar algumas com você."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📱 História 1 — compartilhada</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 PRINT</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Print de uma história tocante (com permissão, nome omitido). Reação genuína da Samara. Sem virar palco — deixar a história falar.</p><div class="s-hl">"Quando li isso, precisei parar. Porque é real demais."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📱 História 2 + reflexão</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 PRINT</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Segunda história, tema diferente. Reflexão breve conectando as duas. Enquete de pertencimento.</p><div class="s-hl">"Você também já sentiu isso? Sim, já vivi / Ainda estou vivendo."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Abrindo pra mais histórias</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Continuar o ciclo. Esse formato gera conteúdo infinito e comunidade poderosa.</p><div class="s-hl">"Tem uma história que você nunca contou a ninguém? Me manda aqui. Serei discreta — e talvez sua história ajude alguém."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-cas" data-tags="casamento,fé,conversão" id="d27"><div class="day-head" onclick="toggleDay('d27')"><div class="day-num-block"><div class="day-num">27</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Ninguém Te Conta Isso Sobre o Lar</div><div class="day-theme">Formato viral · Revelação · Alta retenção</div><div class="day-tags"><span class="dtag dtag-gold">Viral</span><span class="dtag dtag-rose">Lar</span><span class="dtag dtag-brown">Revelação</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O gancho — "ninguém conta"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-vot">🗳️ Votação</span></div></div><p class="s-desc">Formato clássico de revelação. Criar máxima curiosidade. Votação para filtrar quem vai até o final.</p><div class="s-hl">"Vou te contar 3 coisas sobre o lar que ninguém fala com honestidade. Fica? Fico, quero saber / Talvez."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Revelação 1</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">"O caos do lar começa antes de você entrar nele — começa no seu estado interno." Tom seguro, sem julgamento.</p><div class="s-hl">"O lar está caótico? Antes de arrumar a casa, arruma o que está dentro de você."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Revelações 2 e 3</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Completar os 3 pontos. Entregar valor máximo. Terminar com frase que resume tudo — para salvar.</p><div class="s-hl">"A mulher que governa a si mesma, governa tudo ao redor. Salva isso antes de fechar."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">📤 CTA de compartilhamento</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">Esse formato tem altíssimo compartilhamento orgânico. Usar CTA de reenvio para expandir alcance.</p><div class="s-hl">"Manda esse story pra quem tá no sufoco com o lar agora. Pode ser exatamente o que ela precisava ouvir."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-id" data-tags="identidade,conversão" id="d28"><div class="day-head" onclick="toggleDay('d28')"><div class="day-num-block"><div class="day-num">28</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">A Mulher que Eu Era Antes — Bastidores da Samara</div><div class="day-theme">Vulnerabilidade máxima · Conexão profunda · Pré-venda</div><div class="day-tags"><span class="dtag dtag-rose">Bastidores</span><span class="dtag dtag-brown">Vulnerabilidade</span><span class="dtag dtag-gold">Pré-Venda</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📸 Foto do antes</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-photo">📷 FOTO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Foto antiga ou narrativa do antes. Criar o contraste temporal. O que havia de diferente? O que estava faltando?</p><div class="s-hl">"Essa era eu há alguns anos. Exausta, perdida, tentando ser tudo para todos."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O que ninguém via</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">O custo invisível daquele período. Câmera íntima, voz calma. O que estava acontecendo por dentro enquanto por fora parecia "tava bem".</p><div class="s-hl">"Por fora, tudo bem. Por dentro, eu não sabia mais quem eu era além das minhas funções."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Por que criei a mentoria</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Conectar a história pessoal ao propósito da mentoria. "Criei o que precisei que existisse." Enquete de conexão.</p><div class="s-hl">"Foi por isso que criei a mentoria. Porque passei por isso. E porque você não precisa passar sozinha. Isso te tocou? Sim, muito / Ainda não me vejo assim."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 Convite pessoal</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">CTA mais pessoal e humano do mês. "Me conta sua história" — converte porque é um convite, não uma venda.</p><div class="s-hl">"Se minha história se parece com a sua, me manda uma mensagem. Quero conhecer onde você está agora."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-conv" data-tags="conversão,identidade,fé" id="d29"><div class="day-head" onclick="toggleDay('d29')"><div class="day-num-block"><div class="day-num">29</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">O Que Você Aprendeu Esse Mês?</div><div class="day-theme">Marco final · Engajamento · Recapitulação emocional</div><div class="day-tags"><span class="dtag dtag-brown">Marco</span><span class="dtag dtag-gold">Reflexão</span><span class="dtag dtag-rose">Engajamento</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">☕ Café + Recapitulação</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Vídeo de café matinal recapitulando os grandes temas do mês. Tom de gratidão e leveza. "Que mês esse foi."</p><div class="s-hl">"29 dias juntas. Identidade, fé, casamento, transformação. Você ainda está aqui — e isso é incrível."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">💬 "O que ficou com você?"</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cai">💬 Caixinha</span></div></div><p class="s-desc">Caixinha de feedback genuíno. Alimenta o planejamento do próximo mês E mostra o que mais ressoou.</p><div class="s-hl">"Desses 30 dias, qual conteúdo ficou na sua cabeça? Me conta uma coisa que você vai carregar daqui pra frente."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📊 Enquete — próximo mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-enq">📊 Enquete</span></div></div><p class="s-desc">Criar antecipação para o próximo ciclo. O público sente que tem poder de escolha no conteúdo que virá.</p><div class="s-hl">"O próximo mês vai ser ainda mais intenso. O que você mais quer aprofundar? Identidade / Casamento e família."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-gold">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🌿 Mensagem de gratidão</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Story de encerramento emocionalmente significativo. Não vendas — apenas conexão genuína com quem acompanhou o mês.</p><div class="s-hl">"Obrigada por cada resposta, cada pergunta, cada história que você confiou a mim. Continuamos."</div></div></div>
+  </div></div></div>
+
+  <div class="day-card theme-conv" data-tags="conversão,fé,identidade" id="d30"><div class="day-head" onclick="toggleDay('d30')"><div class="day-num-block"><div class="day-num">30</div><div class="day-num-lbl">Dia</div></div><div class="day-info"><div class="day-title">Dia 30 — Seu Novo Capítulo Começa Hoje</div><div class="day-theme">Encerramento poderoso · Conversão máxima · Próximo ciclo</div><div class="day-tags"><span class="dtag dtag-rose">Encerramento</span><span class="dtag dtag-brown">Conversão</span><span class="dtag dtag-gold">Próximo Ciclo</span></div></div><div class="day-chev">▼</div></div><div class="day-body"><div class="seq-label">Sequência de Stories</div><div class="story-seq">
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">1</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 O custo de não mudar</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Virar a perspectiva: não falar dos benefícios de mudar, mas do custo de continuar igual. Esse ângulo converte mais no fechamento de ciclo.</p><div class="s-hl">"Esse mês eu te mostrei o custo de viver no automático. Agora quero te mostrar o custo de não mudar nada."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">2</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">🎥 Jornada emocional do mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-rea">🔥 Reação</span></div></div><p class="s-desc">Recapitular emocionalmente os temas que mais tocaram o público. "Você não chegou até aqui por acaso."</p><div class="s-hl">"Você ficou 30 dias aqui. Isso significa algo. Significa que uma parte de você já sabe que chegou a hora."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">3</div><div class="s-conn"></div></div><div class="s-content"><div class="s-head"><span class="s-type">📝 Arte — O convite final</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-art">🎨 ARTE</span><span class="s-eng eng-pin">📌 Salvar</span></div></div><p class="s-desc">Arte com a frase de fechamento do mês. Design impactante, tipografia marcante. Para salvar como lembrete.</p><div class="s-hl">"Pare de esperar estar pronta. Comece sendo real. Seu novo capítulo começa onde você decide começar."</div></div></div>
+    <div class="s-item"><div class="s-num-col"><div class="s-num dtag-rose">4</div></div><div class="s-content"><div class="s-head"><span class="s-type">🎯 CTA mais forte do mês</span><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="s-format fmt-video">🎥 VÍDEO</span><span class="s-eng eng-cta">🎯 CTA</span></div></div><p class="s-desc">CTA mais direto e urgente — mas com urgência real. Usar o número real de vagas disponíveis. Sem pressão falsa.</p><div class="s-hl">"Estou abrindo X vagas para o próximo ciclo. Se você ficou 30 dias aqui, esse é o seu sinal. Link na bio. Só entra quem decidiu que é agora."</div></div></div>
+  </div></div></div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     TAB: ESTRATÉGIA
+═══════════════════════════════════ -->
+<div class="tab-panel" id="tab-estrategia">
+<div class="wrap">
+  <p class="sec-label">Inteligência Estratégica</p>
+  <h2 class="sec-title">A Estratégia por <em>Trás</em> do Calendário</h2>
+  <div class="strat-grid">
+    <div class="strat-card"><h4>Por que viraliza</h4><p>Conteúdos de identidade feminina ativam o mecanismo de "é exatamente o que eu sinto". Quando uma mulher se reconhece, ela salva, comenta e manda para amigas — três ações que o algoritmo premia com distribuição orgânica massiva.</p></div>
+    <div class="strat-card"><h4>Como gera engajamento</h4><p>Cada vídeo usa um dos três gatilhos: pergunta aberta (comentários), valor prático (salvamentos) ou polêmica saudável (debates). Nenhum conteúdo termina sem um CTA orientado a uma dessas ações.</p></div>
+    <div class="strat-card"><h4>Como conduz à conversão</h4><p>A jornada do mês é construída como um funil narrativo: semanas 1-2 nomeiam a dor, semana 3 apresenta a transformação possível, semana 4 apresenta a solução (mentoria) como consequência natural — nunca forçada.</p></div>
+    <div class="strat-card"><h4>Tendências aplicadas</h4><p>Storytelling pessoal, opinião forte com base bíblica, conteúdo "anti-perfeição", identificação emocional profunda, bastidores reais e reinterpretação de textos sagrados com olhar contemporâneo.</p></div>
+    <div class="strat-card"><h4>Distribuição dos pilares</h4><p>Pilar 01 (Identidade): 7 vídeos · Pilar 02 (Gestão): 7 vídeos · Pilar 03 (Lar): 6 vídeos. Distribuição proporcional ao volume de busca do nicho, com mais peso em identidade por ser o diferencial de Samara.</p></div>
+    <div class="strat-card"><h4>Progressão semanal</h4><p>Semana 1 abre com dor e reconhecimento. Semana 2 aprofunda feridas específicas. Semana 3 apresenta virada e ferramentas. Semana 4 converte com prova social, autoridade e chamada direta.</p></div>
+  </div>
+</div>
+<div class="bonus-wrap">
+  <div class="bonus-inner">
+    <p style="font-size:8px;letter-spacing:4px;text-transform:uppercase;color:var(--gold-light);margin-bottom:8px;font-weight:600;">Ideias Extras</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4vw,40px);font-weight:300;color:#FAF5F0;margin-bottom:28px;">Bônus: 5 Ideias de <em style="color:var(--rose-light);">Tendência</em></h2>
+    <div class="bonus-grid">
+      <div class="bcard"><div class="bnum">01</div><h4>"Dia na minha vida" Real e Imperfeito</h4><p>Mostrar um dia real — sem glamour. Demandas da casa, reunião que travou, oração no caos. Autenticidade radical que performa muito bem com mães.</p></div>
+      <div class="bcard"><div class="bnum">02</div><h4>Reação a Comentário Polêmico</h4><p>Responder em vídeo um comentário discordante. Formato "resposta à @fulana" gera curiosidade e posicionamento de autoridade sem atacar.</p></div>
+      <div class="bcard"><div class="bnum">03</div><h4>Série "Mitos do Casamento Cristão"</h4><p>Desmistificar crenças populares com base bíblica. Alta polêmica construtiva = muito compartilhado.</p></div>
+      <div class="bcard"><div class="bnum">04</div><h4>Releitura de Versículos com Overlay</h4><p>Vídeo curto (15-30s) com imagem cotidiana + versículo em linguagem atual. Muito compartilhado em grupos de WhatsApp.</p></div>
+      <div class="bcard"><div class="bnum">05</div><h4>"Me manda sua história" + Resposta</h4><p>Pedir histórias nos comentários e responder em vídeo. Gera comunidade e conteúdo infinito gerado pelo público.</p></div>
+    </div>
+    <div style="margin-top:40px;">
+      <p style="font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold-light);margin-bottom:6px;font-weight:600;">Formatos Virais</p>
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3.5vw,32px);font-weight:300;color:#FAF5F0;margin-bottom:24px;">2 Formatos <em style="color:var(--rose-light);">Replicáveis</em></h3>
+      <div class="viral-grid">
+        <div class="virl-card"><h4>Formato "Antes eu achava / Hoje eu sei"</h4><p>Estrutura de contraste simples. Início: crença limitante comum. Virada: novo entendimento adquirido. Replicável para identidade, casamento, fé, carreira. Altíssimo salvamento e compartilhamento.</p></div>
+        <div class="virl-card"><h4>Formato "Ninguém te conta isso sobre [tema]"</h4><p>Gancho que promete informação privilegiada. Estrutura de 3 pontos rápidos com revelação em cada um. Perfeito para Reels de 30-45 segundos. Alta taxa de salvamento pelo valor percebido de "segredo revelado".</p></div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:36px 0 8px;">
+      <p style="font-family:'Cormorant Garamond',serif;font-size:17px;font-style:italic;color:rgba(250,245,240,.35);">"A governante não reage ao lar. Ela o governa com intenção."</p>
+      <p style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(250,245,240,.15);margin-top:10px;">Samara Queiroz · Calendário Estratégico</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="footer">
+  <p>"A governante não reage à vida. Ela a governa com intenção."</p>
+  <p style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.15);margin-top:8px;">Samara Queiroz · 20 Vídeos · 30 Stories · Planejamento Estratégico</p>
+</div>
+
+<script>
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  window.scrollTo({top:document.querySelector('.tabs-nav').offsetTop-2,behavior:'smooth'});
+}
+function toggleDay(id){document.getElementById(id).classList.toggle('open');}
+function filterDays(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.day-card').forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?'':'none';});
+}
+function filterTag(tag,btn){
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.day-card').forEach(c=>{
+    if(tag==='todos'){c.style.display='';return;}
+    c.style.display=(c.dataset.tags||'').includes(tag)?'':'none';
+  });
+}
+// Progress bar
+const prog=document.getElementById('progRow');
+for(let i=0;i<30;i++){const c=document.createElement('div');c.className='pc-cell';c.id='pc'+(i+1);prog.appendChild(c);}
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){const id=e.target.id.replace('d','');const cell=document.getElementById('pc'+id);if(cell)cell.classList.add('done');}});
+},{threshold:.3});
+document.querySelectorAll('.day-card').forEach(c=>obs.observe(c));
+</script>
+</body>
+</html>
